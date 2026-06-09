@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Fuzzy DEMATEL-ANP Decision Support System. Visualise cause-effect relationships and compute global priority weights for complex decision frameworks.">
+  <title>Fuzzy DEMATEL-ANP | Premium MCDM Decision Support</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- External JS CDNs (Chart.js and Lucide Icons) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header with Preset Selector -->
+    <header class="glass-panel">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="layers"></i>
+        </div>
+        <div>
+          <h1 class="brand-name">Fuzzy DEMATEL-ANP</h1>
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Decision Support Engine</span>
+        </div>
+      </div>
+      
+      <div class="preset-selector-wrapper">
+        <label for="preset-select" class="input-label" style="margin-bottom: 0;">Case Study:</label>
+        <select id="preset-select" class="preset-select">
+          <!-- Populated by app.js -->
+        </select>
+      </div>
+    </header>
+
+    <!-- Wizard Steps Nav -->
+    <nav class="wizard-nav" id="wizard-nav">
+      <div class="wizard-step-indicator active" data-step="1">
+        <div class="wizard-step-node">1</div>
+        <span class="wizard-step-label">Criteria</span>
+      </div>
+      <div class="wizard-step-indicator" data-step="2">
+        <div class="wizard-step-node">2</div>
+        <span class="wizard-step-label">Expert Opinions</span>
+      </div>
+      <div class="wizard-step-indicator" data-step="3">
+        <div class="wizard-step-node">3</div>
+        <span class="wizard-step-label">Fuzzy DEMATEL</span>
+      </div>
+      <div class="wizard-step-indicator" data-step="4">
+        <div class="wizard-step-node">4</div>
+        <span class="wizard-step-label">Fuzzy ANP</span>
+      </div>
+      <div class="wizard-step-indicator" data-step="5">
+        <div class="wizard-step-node">5</div>
+        <span class="wizard-step-label">Supermatrix</span>
+      </div>
+      <div class="wizard-step-indicator" data-step="6">
+        <div class="wizard-step-node">6</div>
+        <span class="wizard-step-label">Final Weights</span>
+      </div>
+    </nav>
+
+    <!-- Main Dynamic Card -->
+    <main class="glass-panel main-card">
+      
+      <!-- STEP 1: Define Criteria -->
+      <section class="step-content active" id="step-1">
+        <h2 class="step-title">Define Decision Criteria</h2>
+        <p class="step-subtitle">Identify and describe the criteria and sub-criteria that govern your system's network structure.</p>
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="input-label" for="crit-code">Criterion ID</label>
+            <input type="text" id="crit-code" class="input-field" placeholder="e.g. C1" maxlength="5">
+          </div>
+          <div class="form-group">
+            <label class="input-label" for="crit-name">Criterion Name</label>
+            <input type="text" id="crit-name" class="input-field" placeholder="e.g. Business Alignment">
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="input-label" for="crit-desc">Description (Optional)</label>
+            <input type="text" id="crit-desc" class="input-field" placeholder="Brief description of the scope of this criterion...">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="add-crit-btn" style="margin-bottom: 2rem;">
+          <i data-lucide="plus"></i> Add Criterion
+        </button>
+
+        <h3 class="input-label" style="margin-bottom: 0.75rem;">Active Criteria List</h3>
+        <div class="criteria-list" id="criteria-container">
+          <!-- Criteria items will be injected here -->
+        </div>
+      </section>
+
+      <!-- STEP 2: Linguistic Expert Matrix -->
+      <section class="step-content" id="step-2">
+        <h2 class="step-title">Expert Linguistic Evaluations</h2>
+        <p class="step-subtitle">Collect peer assessments. Experts evaluate the degree of direct influence that criterion A exerts on criterion B using linguistic metrics.</p>
+        
+        <div class="tabs-header" id="expert-tabs">
+          <!-- Expert tabs will be injected here -->
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 class="input-label" style="margin: 0;">Direct-Relation Influence Matrix</h3>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary" id="add-expert-btn" style="padding: 0.4rem 1rem; font-size: 0.8rem;">
+              <i data-lucide="user-plus"></i> Add Expert
+            </button>
+            <button class="btn btn-secondary" id="remove-expert-btn" style="padding: 0.4rem 1rem; font-size: 0.8rem; border-color: rgba(239, 68, 68, 0.2); color: #ef4444;">
+              <i data-lucide="user-minus"></i> Remove Current
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="matrix-table" id="expert-matrix-table">
+            <!-- Table headers and body will be dynamically drawn -->
+          </table>
+        </div>
+      </section>
+
+      <!-- STEP 3: Fuzzy DEMATEL Results -->
+      <section class="step-content" id="step-3">
+        <h2 class="step-title">Fuzzy DEMATEL Analytics</h2>
+        <p class="step-subtitle">View aggregated crisp scores, computed total-relation matrix ($T$), and prominence vs. relation quadrant mapping.</p>
+        
+        <!-- Threshold control -->
+        <div class="slider-container">
+          <div class="slider-label-info">
+            <span class="slider-title">Influence Threshold</span>
+            <span class="slider-desc">Sets the cutoff for building ANP dependencies (T<sub>ij</sub> &ge; threshold).</span>
+          </div>
+          <input type="range" id="dematel-threshold" class="custom-range" min="0" max="1" step="0.001" value="0.15">
+          <span class="slider-value" id="threshold-val">0.150</span>
+        </div>
+
+        <div class="results-grid">
+          <!-- Cause Effect Chart -->
+          <div class="glass-panel chart-card">
+            <h3 class="input-label">Causal Relationship Diagram (D+R vs D-R)</h3>
+            <div class="chart-wrapper">
+              <canvas id="causalChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Prominence and Relation Summary table -->
+          <div class="glass-panel chart-card">
+            <h3 class="input-label">System Role Classification</h3>
+            <div class="summary-details" id="dematel-classification-container">
+              <!-- Dynamically populated list of criteria roles -->
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+          <h3 class="input-label">Total-Relation Matrix (T)</h3>
+          <div class="table-responsive">
+            <table class="matrix-table" id="total-relation-table">
+              <!-- Dynamically populated Total relation table -->
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: Fuzzy ANP Pairwise -->
+      <section class="step-content" id="step-4">
+        <h2 class="step-title">Fuzzy ANP Interdependencies</h2>
+        <p class="step-subtitle">Perform pairwise comparisons for connected criteria clusters established by the DEMATEL threshold.</p>
+        
+        <div class="pairwise-grid" id="pairwise-container">
+          <!-- Dynamic pairwise sliders -->
+        </div>
+
+        <div style="background: rgba(99, 102, 241, 0.05); border: 1px dashed rgba(99, 102, 241, 0.2); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+          <p style="font-size: 0.85rem; color: var(--text-secondary); text-align: center;">
+            <i data-lucide="info" style="width: 14px; height: 14px; display: inline; vertical-align: middle; margin-right: 0.25rem;"></i>
+            ANP relationships are auto-extracted from DEMATEL total influence scores. Adjust sliders to fine-tune relative priorities.
+          </p>
+        </div>
+      </section>
+
+      <!-- STEP 5: Supermatrices & Power Limit -->
+      <section class="step-content" id="step-5">
+        <h2 class="step-title">ANP Supermatrix Engine</h2>
+        <p class="step-subtitle">Analyze the unweighted, weighted, and converged limiting supermatrix configurations.</p>
+        
+        <div class="supermatrix-view-toggle">
+          <button class="pill-btn active" data-matrix-type="unweighted">Unweighted Supermatrix</button>
+          <button class="pill-btn" data-matrix-type="weighted">Weighted Supermatrix</button>
+          <button class="pill-btn" data-matrix-type="limit">Limit Supermatrix</button>
+        </div>
+
+        <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.85rem; color: var(--text-secondary);" id="convergence-status-label">
+            Power iteration convergence: calculating...
+          </span>
+          <span class="badge badge-cause" id="convergence-badge">Converged</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="matrix-table" id="supermatrix-table">
+            <!-- Dynamically populated supermatrix table -->
+          </table>
+        </div>
+      </section>
+
+      <!-- STEP 6: Final Global Weights -->
+      <section class="step-content" id="step-6">
+        <h2 class="step-title">Final Priorities & Global Weights</h2>
+        <p class="step-subtitle">Synthesized outcomes displaying the final relative importance and ranking of all decision criteria.</p>
+        
+        <div class="final-weights-container">
+          <!-- Ranked weights bar display -->
+          <div class="glass-panel chart-card" style="padding: 2rem;">
+            <h3 class="input-label" style="margin-bottom: 1.5rem;">Ranked Priority Weights</h3>
+            <div class="weights-list" id="final-weights-bar-list">
+              <!-- Dynamically populated rows -->
+            </div>
+          </div>
+
+          <!-- Weights Chart -->
+          <div class="glass-panel chart-card">
+            <h3 class="input-label">Global Priority Weights Distribution</h3>
+            <div class="chart-wrapper">
+              <canvas id="weightsChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Print/Download actions -->
+        <div style="display: flex; gap: 1rem; margin-top: 2rem; justify-content: flex-end;">
+          <button class="btn btn-secondary" id="btn-reset-all">
+            <i data-lucide="refresh-cw"></i> Start Over
+          </button>
+          <button class="btn btn-success" id="btn-export-report">
+            <i data-lucide="printer"></i> Export Report
+          </button>
+        </div>
+      </section>
+
+      <!-- Navigation Button Footer -->
+      <footer class="btn-group">
+        <button class="btn btn-secondary" id="btn-prev" disabled>
+          <i data-lucide="arrow-left"></i> Previous
+        </button>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;" id="wizard-progress-label">
+          Step 1 of 6
+        </span>
+        <button class="btn btn-primary" id="btn-next">
+          Next <i data-lucide="arrow-right"></i>
+        </button>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script src="math.js"></script>
+  <script src="data-presets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
